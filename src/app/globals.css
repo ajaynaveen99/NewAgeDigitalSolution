@@ -1,26 +1,430 @@
 @import "tailwindcss";
+/* Enter/exit animation utilities used by the Radix-based dialog and select. */
+@import "tw-animate-css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ==========================================================================
+   New Age Digital Solutions — Design System
+   Light "logo theme" — matches the brand mark: white paper base, deep-navy
+   ink, electric blue -> violet -> cyan accents.
+   ========================================================================== */
+
+@theme {
+  /* Typography */
+  --font-sans: var(--font-inter-rupee), var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-sora-rupee), var(--font-sora), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", monospace;
+
+  /* Ink scale — repurposed as a LIGHT surface ramp (950 = lightest/near-white,
+     ascending toward a light slate). Opaque `bg-ink-*` surfaces, section
+     alternation and the base hairline border all read against white. */
+  --color-ink-950: #ffffff;
+  --color-ink-900: #eef2fb;
+  --color-ink-850: #e8eef8;
+  --color-ink-800: #dfe7f4;
+  --color-ink-700: #d2dcee;
+  --color-ink-600: #c0cde4;
+  --color-ink-500: #aebcd6;
+
+  /* Brand accents */
+  --color-brand-blue: #2f6bff;
+  --color-brand-blue-bright: #3b7bff;
+  --color-brand-violet: #7c3fe4;
+  --color-brand-violet-bright: #8b5cf6;
+  --color-brand-cyan: #0ea5c4;
+  --color-brand-cyan-bright: #22d3ee;
+
+  /* Semantic surfaces (light) */
+  --color-background: #ffffff;
+  --color-foreground: #0a0f22;
+  --color-muted: #4a5878;
+  --color-subtle: #6b7a9e;
+
+  /* Dark anchor — used for dark-tinted overlays/cards on the light base */
+  --color-paper: #f5f7fd;
+  --color-paper-2: #eaeff9;
+  --color-paper-ink: #0a0f22;
+  --color-paper-muted: #4a5878;
+
+  /* Radii */
+  --radius-card: 1.25rem;
+  --radius-xl2: 1.75rem;
+
+  /* Motion */
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+
+  /* Breakpoint for very large screens */
+  --breakpoint-3xl: 108rem;
+
+  /* Animations */
+  --animate-aurora: aurora 22s ease-in-out infinite;
+  --animate-float-slow: float-slow 9s ease-in-out infinite;
+  --animate-shimmer: shimmer 2.4s linear infinite;
+  --animate-marquee: marquee 42s linear infinite;
+  --animate-pulse-glow: pulse-glow 4s ease-in-out infinite;
+  --animate-scroll-hint: scroll-hint 2s ease-in-out infinite;
+  --animate-spin-slow: spin 14s linear infinite;
+  --animate-hero-float: hero-float 6s ease-in-out infinite;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Gentle whole-scene bob for the hero illustration. */
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Hero entrance — pure CSS so content is visible without waiting for JS.
+   Stagger with style={{ "--d": "0.2s" }}. */
+.hero-rise {
+  animation: hero-rise 0.8s var(--ease-out-quint) both;
+  animation-delay: var(--d, 0s);
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes aurora {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+  33% {
+    transform: translate3d(6%, -4%, 0) scale(1.12);
+    opacity: 0.75;
+  }
+  66% {
+    transform: translate3d(-5%, 5%, 0) scale(0.95);
+    opacity: 0.5;
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes scroll-hint {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(11px);
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+@layer base {
+  * {
+    border-color: color-mix(in oklab, var(--color-ink-500) 45%, transparent);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* Offset anchor targets so the sticky header never covers a heading. */
+    scroll-padding-top: 6.5rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    /* Guarantees no horizontal scroll from decorative offscreen glows. */
+    overflow-x: clip;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Visible, high-contrast focus ring across the whole site. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-cyan);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--color-brand-violet) 45%, transparent);
+    color: #fff;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-ink-950);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-ink-600);
+    border-radius: 999px;
+    border: 2px solid var(--color-ink-950);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-ink-500);
+  }
+}
+
+/* ==========================================================================
+   Component utilities
+   ========================================================================== */
+
+@utility container-page {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 84rem;
+  padding-inline: 1.25rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+  @media (width >= 80rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Section vertical rhythm */
+@utility section-y {
+  padding-block: 5rem;
+
+  @media (width >= 48rem) {
+    padding-block: 7rem;
+  }
+  @media (width >= 80rem) {
+    padding-block: 8.5rem;
+  }
+}
+
+/* Gradient display text — blue -> violet reads with strong contrast on white */
+@utility text-gradient {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-brand-blue) 0%,
+    var(--color-brand-violet) 60%,
+    var(--color-brand-cyan) 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  /* Prevents descenders clipping in WebKit when the text is a gradient. */
+  padding-bottom: 0.08em;
+}
+
+/* Soft glassmorphism card — light paper surface on the white base */
+@utility glass {
+  background: linear-gradient(
+    150deg,
+    color-mix(in oklab, #ffffff 82%, transparent),
+    color-mix(in oklab, var(--color-paper-2) 72%, transparent)
+  );
+  border: 1px solid color-mix(in oklab, var(--color-paper-ink) 9%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow:
+    0 1px 0 0 color-mix(in oklab, #ffffff 70%, transparent) inset,
+    0 24px 48px -28px rgb(10 15 34 / 0.28);
+}
+
+@utility glass-light {
+  background: color-mix(in oklab, #ffffff 72%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-paper-ink) 8%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 20px 40px -28px rgb(10 15 34 / 0.35);
+}
+
+/* Gradient hairline border via mask — used on premium cards */
+@utility ring-gradient {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      140deg,
+      color-mix(in oklab, var(--color-brand-blue) 55%, transparent),
+      transparent 42%,
+      transparent 58%,
+      color-mix(in oklab, var(--color-brand-violet) 45%, transparent)
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.45s var(--ease-out-quint);
+    pointer-events: none;
+  }
+}
+
+/* Grid backdrop — faint navy lines on the light base */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--color-paper-ink) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-paper-ink) 6%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+@utility bg-grid-light {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, #0a0f22 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, #0a0f22 6%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+@utility bg-dots {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--color-paper-ink) 12%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+}
+
+/* Fades a decorative layer out toward the edges */
+@utility mask-fade {
+  -webkit-mask-image: radial-gradient(ellipse 75% 62% at 50% 42%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 62% at 50% 42%, #000 35%, transparent 100%);
+}
+
+@utility mask-fade-b {
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+}
+
+/* Active nav item: a thin gradient ring in the logo colours, no fill. */
+.nav-active-ring {
+  padding: 1.5px;
+  background: linear-gradient(120deg, #2f6bff, #7c3fe4 55%, #22d3ee);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* Feathers all four edges of an opaque image so it melts into the page */
+@utility mask-feather {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 4%, #000 96%, transparent),
+    linear-gradient(to bottom, transparent, #000 6%, #000 92%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 4%, #000 96%, transparent),
+    linear-gradient(to bottom, transparent, #000 6%, #000 92%, transparent);
+  mask-composite: intersect;
+}
+
+/* Horizontal edge fade for marquees */
+@utility mask-fade-x {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+}
+
+/* Animated gradient sweep for hairline dividers */
+@utility divider-glow {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in oklab, var(--color-brand-blue) 60%, transparent),
+    color-mix(in oklab, var(--color-brand-violet) 60%, transparent),
+    transparent
+  );
+}
+
+/* ==========================================================================
+   Reduced motion — global kill switch for decorative animation.
+   JS-driven animation is additionally gated by Motion's useReducedMotion.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
